@@ -1,0 +1,76 @@
+name: Nightly regression
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-regression
+  cancel-in-progress: false
+
+jobs:
+  regression:
+    name: Regression suite and reports
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Jira and Zephyr turn on only when all required repository settings exist.
+      # Add them under Settings -> Secrets and variables -> Actions.
+      JIRA_ENABLED: ${{ (secrets.JIRA_BASE_URL != '' && secrets.JIRA_EMAIL != '' && secrets.JIRA_API_TOKEN != '' && vars.JIRA_PROJECT_KEY != '') && 'true' || 'false' }}
+      JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
+      JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+      JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+      JIRA_PROJECT_KEY: ${{ vars.JIRA_PROJECT_KEY }}
+      ZEPHYR_ENABLED: ${{ (secrets.ZEPHYR_API_TOKEN != '' && vars.ZEPHYR_PROJECT_KEY != '') && 'true' || 'false' }}
+      ZEPHYR_API_TOKEN: ${{ secrets.ZEPHYR_API_TOKEN }}
+      ZEPHYR_PROJECT_KEY: ${{ vars.ZEPHYR_PROJECT_KEY }}
+      ZEPHYR_BASE_URL: ${{ secrets.ZEPHYR_BASE_URL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium and system libraries
+        run: npx playwright install --with-deps chromium
+
+      # For your own system, replace this step with a reachable staging target
+      # or use a self-hosted runner. See docs/github-setup.md.
+      - name: Start Demo Shop and run regression
+        run: |
+          npm run demo:seed
+          npm run demo > demo-shop.log 2>&1 &
+          ready=0
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4320/api/health > /dev/null; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" != "1" ]; then
+            echo "Demo Shop did not start"
+            cat demo-shop.log
+            exit 1
+          fi
+          npm run probe -- run --suite regression --trigger ci
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: probepilot-reports
+          path: reports/
+          if-no-files-found: ignore
+          retention-days: 14
