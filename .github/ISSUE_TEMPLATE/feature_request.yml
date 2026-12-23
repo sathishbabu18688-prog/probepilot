@@ -1,0 +1,50 @@
+name: Feature request
+description: Suggest a new runner, integration, report or workflow improvement
+labels: ["enhancement", "triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe your test stack and what is hard today.
+      placeholder: We test a PostgreSQL-backed Android app and need ...
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like ProbePilot to do?
+      placeholder: Add a config option, action, report field or integration that ...
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example config or test YAML (optional)
+      render: yaml
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - API runner
+        - Database runner
+        - Web runner (Playwright)
+        - Mobile runner (Appium)
+        - Reports
+        - Jira integration
+        - Zephyr integration
+        - Scheduler or server
+        - Dashboard
+        - CLI or config
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribution
+      options:
+        - label: I would be willing to help test or implement this.
+          required: false

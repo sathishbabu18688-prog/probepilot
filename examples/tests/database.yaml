@@ -1,0 +1,64 @@
+version: 1
+tests:
+  - id: DB-001
+    name: Products table contains the five seeded products
+    type: db
+    tags: [smoke, regression]
+    severity: critical
+    connection: main
+    query: SELECT COUNT(*) AS product_count FROM products
+    assert:
+      - source: rows[0].product_count
+        equals: 5
+        description: Product row count is 5
+      - source: rowCount
+        equals: 1
+
+  - id: DB-002
+    name: No product has a zero or negative price
+    type: db
+    tags: [regression]
+    severity: major
+    connection: main
+    query: SELECT COUNT(*) AS invalid_prices FROM products WHERE price <= 0
+    assert:
+      - source: rows[0].invalid_prices
+        equals: 0
+
+  - id: DB-003
+    name: Product names are unique
+    type: db
+    tags: [regression]
+    severity: major
+    connection: main
+    query: >
+      SELECT COUNT(*) AS duplicate_groups
+      FROM (SELECT name FROM products GROUP BY name HAVING COUNT(*) > 1)
+    assert:
+      - source: rows[0].duplicate_groups
+        equals: 0
+
+  - id: DB-004
+    name: Exactly one product is out of stock
+    type: db
+    tags: [regression]
+    severity: minor
+    connection: main
+    query: SELECT COUNT(*) AS out_of_stock FROM products WHERE stock = 0
+    assert:
+      - source: rows[0].out_of_stock
+        equals: 1
+
+  - id: DB-005
+    name: Parameterised query finds the desk lamp
+    type: db
+    tags: [regression]
+    severity: minor
+    connection: main
+    query: SELECT name, price FROM products WHERE name LIKE ?
+    params: ["%Lamp%"]
+    assert:
+      - source: rows[0].name
+        equals: Cedar Desk Lamp
+      - source: rows[0].price
+        lessThan: 100

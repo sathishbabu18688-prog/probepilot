@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+reports/
+.probepilot/
+.env
+.env.*
+!.env.example
+examples/demo-app/data/
+*.log
+.DS_Store
+Thumbs.db
+playwright-report/
+test-results/

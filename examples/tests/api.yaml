@@ -1,0 +1,161 @@
+version: 1
+tests:
+  - id: API-001
+    name: Health endpoint returns 200 and reports ok
+    description: Basic availability check for the API process.
+    type: api
+    tags: [smoke, regression]
+    severity: critical
+    request:
+      method: GET
+      path: /health
+    assert:
+      - source: status
+        equals: 200
+        description: HTTP status is 200
+      - source: json.status
+        equals: ok
+        description: Health payload says ok
+      - source: json.service
+        equals: demo-shop
+      - source: headers.content-type
+        contains: application/json
+      - source: durationMs
+        lessThan: 2000
+        description: API answers within 2 seconds
+
+  - id: API-002
+    name: Login returns a token for valid credentials
+    type: api
+    tags: [smoke, regression]
+    severity: critical
+    request:
+      method: POST
+      path: /auth/login
+      json:
+        email: "${DEMO_EMAIL:-qa@example.com}"
+        password: "${DEMO_PASSWORD:-demo1234}"
+    assert:
+      - source: status
+        equals: 200
+      - source: json.token
+        equals: "${DEMO_API_TOKEN:-demo-token-qa-123}"
+      - source: json.user.email
+        equals: "${DEMO_EMAIL:-qa@example.com}"
+      - source: json.user.name
+        equals: QA Demo
+
+  - id: API-003
+    name: Login rejects a wrong password
+    type: api
+    tags: [regression]
+    severity: major
+    request:
+      method: POST
+      path: /auth/login
+      json:
+        email: "${DEMO_EMAIL:-qa@example.com}"
+        password: definitely-wrong
+    assert:
+      - source: status
+        equals: 401
+      - source: json.error
+        contains: Invalid email or password
+      - source: json.token
+        exists: false
+
+  - id: API-004
+    name: Product list requires a bearer token
+    type: api
+    tags: [regression]
+    severity: critical
+    request:
+      method: GET
+      path: /products
+    assert:
+      - source: status
+        equals: 401
+      - source: json.error
+        contains: Unauthorized
+
+  - id: API-005
+    name: Product list returns all seeded products
+    type: api
+    tags: [smoke, regression]
+    severity: critical
+    request:
+      method: GET
+      path: /products
+      headers:
+        Authorization: "Bearer ${DEMO_API_TOKEN:-demo-token-qa-123}"
+    assert:
+      - source: status
+        equals: 200
+      - source: json.total
+        equals: 5
+      - source: json.items
+        hasLength: 5
+      - source: json.items[0].name
+        equals: Atlas Backpack
+      - source: headers.content-type
+        contains: application/json
+
+  - id: API-006
+    name: Product search filters by name
+    type: api
+    tags: [regression]
+    severity: major
+    request:
+      method: GET
+      path: /products
+      query:
+        search: lamp
+      headers:
+        Authorization: "Bearer ${DEMO_API_TOKEN:-demo-token-qa-123}"
+    assert:
+      - source: status
+        equals: 200
+      - source: json.total
+        equals: 1
+      - source: json.items[0].name
+        equals: Cedar Desk Lamp
+      - source: json.items[0].category
+        equals: Home
+
+  - id: API-007
+    name: Product detail returns price and stock
+    type: api
+    tags: [regression]
+    severity: major
+    request:
+      method: GET
+      path: /products/3
+      headers:
+        Authorization: "Bearer ${DEMO_API_TOKEN:-demo-token-qa-123}"
+    assert:
+      - source: status
+        equals: 200
+      - source: json.name
+        equals: Cedar Desk Lamp
+      - source: json.price
+        equals: 59
+      - source: json.stock
+        equals: 8
+      - source: json.price
+        greaterThan: 0
+
+  - id: API-008
+    name: Missing product returns 404 with a clear error
+    type: api
+    tags: [regression]
+    severity: minor
+    request:
+      method: GET
+      path: /products/9999
+      headers:
+        Authorization: "Bearer ${DEMO_API_TOKEN:-demo-token-qa-123}"
+    assert:
+      - source: status
+        equals: 404
+      - source: json.error
+        equals: Product not found.

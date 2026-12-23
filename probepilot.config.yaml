@@ -1,0 +1,96 @@
+# ProbePilot config. This file points at the bundled Demo Shop so you can try
+# every runner offline. Copy it, then change targets, suites and integrations
+# for your own project. Values come from .env or from your CI secrets.
+
+version: 1
+
+project:
+  name: demo-shop
+  description: Sample shop used to demonstrate API, database, web and mobile checks.
+
+testDir: examples/tests
+
+targets:
+  api:
+    baseUrl: "${DEMO_BASE_URL:-http://127.0.0.1:4320/api}"
+    headers:
+      Accept: application/json
+    timeoutMs: 5000
+
+  db:
+    connections:
+      main:
+        driver: sqlite
+        url: "${DEMO_DB_PATH:-./examples/demo-app/data/demo.sqlite}"
+      # PostgreSQL example:
+      # reporting:
+      #   driver: postgres
+      #   url: "${REPORTING_DATABASE_URL}"
+      # MySQL example:
+      # mysql_main:
+      #   driver: mysql
+      #   url: "${MYSQL_URL}"
+
+  web:
+    baseUrl: "${DEMO_BASE_URL:-http://127.0.0.1:4320}"
+    browser: chromium
+    headless: "${WEB_HEADLESS:-true}"
+    timeoutMs: 8000
+    screenshot: on-failure
+
+  # Mobile is off until you have an Appium server and a test build.
+  # Uncomment this block, then set APPIUM_URL and MOBILE_APP_PATH in .env.
+  # The sample mobile test will run as soon as this target exists.
+  # mobile:
+  #   serverUrl: "${APPIUM_URL:-http://127.0.0.1:4723}"
+  #   timeoutMs: 10000
+  #   screenshot: on-failure
+  #   capabilities:
+  #     platformName: Android
+  #     appium:automationName: UiAutomator2
+  #     appium:deviceName: Android Emulator
+  #     appium:app: "${MOBILE_APP_PATH:-./apps/demo-shop.apk}"
+
+suites:
+  smoke:
+    tags: [smoke]
+  regression:
+    tags: [regression]
+  mobile:
+    types: [mobile]
+
+schedule:
+  - name: nightly-regression
+    cron: "${REGRESSION_CRON:-0 2 * * *}"
+    suite: regression
+    enabled: "${SCHEDULE_ENABLED:-false}"
+
+scheduler:
+  timezone: "${SCHEDULER_TIMEZONE:-UTC}"
+
+integrations:
+  sync: "${SYNC_ENABLED:-true}"
+  jira:
+    enabled: "${JIRA_ENABLED:-false}"
+    dryRun: "${JIRA_DRY_RUN:-false}"
+    baseUrl: "${JIRA_BASE_URL:-}"
+    email: "${JIRA_EMAIL:-}"
+    apiToken: "${JIRA_API_TOKEN:-}"
+    projectKey: "${JIRA_PROJECT_KEY:-QA}"
+    issueType: "${JIRA_ISSUE_TYPE:-Bug}"
+    labels: [automated, probepilot]
+    dedupe: true
+    severities: [blocker, critical, major, minor, trivial]
+  zephyr:
+    enabled: "${ZEPHYR_ENABLED:-false}"
+    dryRun: "${ZEPHYR_DRY_RUN:-false}"
+    baseUrl: "${ZEPHYR_BASE_URL:-https://api.zephyrscale.smartbear.com/v2}"
+    apiToken: "${ZEPHYR_API_TOKEN:-}"
+    projectKey: "${ZEPHYR_PROJECT_KEY:-QA}"
+    autoCreateTestCases: true
+    labels: [probepilot]
+    # statuses: { passed: Pass, failed: Fail, skipped: "Not Executed" }
+
+reports:
+  directory: reports
+  formats: [json, html, junit, markdown]

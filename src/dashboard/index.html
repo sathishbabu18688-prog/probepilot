@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ProbePilot local testing dashboard">
+  <title>ProbePilot - Test overview</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="ProbePilot home">
+        <span class="brand-mark">P</span>
+        <span class="brand-text">ProbePilot<small>testing agent</small></span>
+      </a>
+
+      <div class="project-card">
+        <p class="side-label">Project</p>
+        <strong id="project-name">Loading...</strong>
+        <p id="project-description" class="project-description"></p>
+        <div id="project-counts" class="type-counts"></div>
+      </div>
+
+      <nav class="side-nav" aria-label="Page sections">
+        <a href="#run">Latest run</a>
+        <a href="#history">Run history</a>
+        <a href="#tests">Test catalogue</a>
+      </nav>
+
+      <div class="side-block">
+        <p class="side-label">Reporting</p>
+        <div id="side-integrations"></div>
+      </div>
+
+      <p class="side-foot">Runs on this machine. Data leaves the server only when Jira or Zephyr is enabled.</p>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Quality cockpit</p>
+          <h1>Test overview</h1>
+        </div>
+        <div class="top-actions">
+          <span id="updated" class="updated"></span>
+          <button id="refresh-button" class="btn ghost" type="button">Refresh</button>
+        </div>
+      </header>
+
+      <div id="banner" class="banner" role="alert" hidden></div>
+
+      <section id="stats" class="stat-grid" aria-label="Summary"></section>
+
+      <div class="workspace">
+        <section id="run" class="panel run-panel" aria-label="Run details">
+          <div class="loading-block">Loading the latest run...</div>
+        </section>
+
+        <aside class="side-stack">
+          <section class="panel" aria-label="Run a suite">
+            <div class="panel-head">
+              <h2>Run a suite</h2>
+            </div>
+            <p class="panel-sub">Pick a group. Results appear here and in <code>reports/</code>.</p>
+            <div id="suites" class="suite-list"></div>
+          </section>
+
+          <section class="panel" aria-label="Schedule and reporting">
+            <div class="panel-head">
+              <h2>Schedule &amp; reporting</h2>
+            </div>
+            <div id="schedule"></div>
+          </section>
+        </aside>
+      </div>
+
+      <section id="history" class="panel" aria-label="Run history">
+        <div class="panel-head">
+          <h2>Run history</h2>
+          <span id="history-count" class="panel-sub"></span>
+        </div>
+        <div id="history-body"></div>
+      </section>
+
+      <section id="tests" class="panel" aria-label="Test catalogue">
+        <div class="panel-head">
+          <h2>Test catalogue</h2>
+          <span id="test-count" class="panel-sub"></span>
+        </div>
+        <div id="tests-body"></div>
+      </section>
+
+      <footer class="main-foot">ProbePilot is open source under the MIT License. See the README for Jira, Zephyr and mobile setup.</footer>
+    </main>
+  </div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

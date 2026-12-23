@@ -1,0 +1,43 @@
+version: 1
+# Sample Appium test. It is SKIPPED while targets.mobile is commented out in
+# probepilot.config.yaml. The element ids below are examples for a demo Android
+# or iOS build. Replace them with the ids from your own app and test it on a
+# real device, emulator or device farm before you rely on the result.
+tests:
+  - id: MOB-001
+    name: Mobile user signs in and sees the inventory
+    description: Template Appium flow for the Demo Shop mobile build.
+    type: mobile
+    tags: [mobile, regression]
+    severity: critical
+    # Optional: link an existing Zephyr Scale test case for stable reporting.
+    # zephyr:
+    #   testCaseKey: QA-T12
+    steps:
+      - action: expectVisible
+        using: accessibility id
+        value: login_title
+      - action: sendKeys
+        using: id
+        value: email_input
+        text: "${DEMO_EMAIL:-qa@example.com}"
+      - action: sendKeys
+        using: id
+        value: password_input
+        text: "${DEMO_PASSWORD:-demo1234}"
+      - action: click
+        using: id
+        value: login_button
+      - action: expectText
+        using: id
+        value: inventory_title
+        equals: Product inventory
+      - action: expectVisible
+        using: id
+        value: product_list
+      - action: expectText
+        using: accessibility id
+        value: product_count
+        equals: Showing 5 of 5 products
+      - action: screenshot
+        name: mobile-inventory

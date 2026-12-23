@@ -1,0 +1,101 @@
+version: 1
+tests:
+  - id: WEB-001
+    name: User signs in and sees the product inventory
+    description: Web smoke flow from the login form to the inventory table.
+    type: web
+    tags: [smoke, regression]
+    severity: critical
+    steps:
+      - action: goto
+        url: /login
+      - action: expectText
+        selector: h1
+        equals: Sign in to Demo Shop
+      - action: fill
+        selector: "#email"
+        value: "${DEMO_EMAIL:-qa@example.com}"
+      - action: fill
+        selector: "#password"
+        value: "${DEMO_PASSWORD:-demo1234}"
+      - action: click
+        selector: "#login-button"
+      - action: expectUrl
+        contains: /dashboard
+      - action: expectText
+        selector: h1
+        equals: Product inventory
+      - action: expectText
+        selector: "[data-testid='product-count']"
+        equals: Showing 5 of 5 products
+      - action: expectCount
+        selector: "[data-testid='product-row']"
+        equals: 5
+      - action: expectText
+        selector: "[data-testid='product-row']"
+        contains: Atlas Backpack
+      - action: screenshot
+        name: inventory
+
+  - id: WEB-002
+    name: Search narrows the inventory to one product
+    type: web
+    tags: [regression]
+    severity: major
+    steps:
+      - action: goto
+        url: /login
+      - action: fill
+        selector: "#email"
+        value: "${DEMO_EMAIL:-qa@example.com}"
+      - action: fill
+        selector: "#password"
+        value: "${DEMO_PASSWORD:-demo1234}"
+      - action: click
+        selector: "#login-button"
+      - action: expectUrl
+        contains: /dashboard
+      - action: fill
+        selector: "[data-testid='search-input']"
+        value: lamp
+      - action: click
+        selector: "[data-testid='search-button']"
+      - action: expectUrl
+        contains: search=lamp
+      - action: expectText
+        selector: "[data-testid='product-count']"
+        equals: Showing 1 of 5 products
+      - action: expectCount
+        selector: "[data-testid='product-row']"
+        equals: 1
+      - action: expectText
+        selector: "[data-testid='product-row']"
+        contains: Cedar Desk Lamp
+      - action: screenshot
+        name: search-lamp
+
+  - id: WEB-003
+    name: Wrong password shows an error and keeps the user on login
+    type: web
+    tags: [regression]
+    severity: major
+    steps:
+      - action: goto
+        url: /login
+      - action: fill
+        selector: "#email"
+        value: "${DEMO_EMAIL:-qa@example.com}"
+      - action: fill
+        selector: "#password"
+        value: not-the-password
+      - action: click
+        selector: "#login-button"
+      - action: expectVisible
+        selector: "#login-error"
+      - action: expectText
+        selector: "#login-error"
+        contains: Invalid email or password
+      - action: expectUrl
+        contains: /login
+      - action: screenshot
+        name: login-error
